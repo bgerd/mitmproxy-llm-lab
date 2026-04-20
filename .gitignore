@@ -1,0 +1,23 @@
+# Output files are gitignored by default — commit selectively
+output/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Editor
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Python
+__pycache__/
+*.pyc
+.env
+
+# Node
+node_modules/
+
+# Claude Code local state
+.claude/settings.local.json
