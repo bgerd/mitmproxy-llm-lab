@@ -31,7 +31,7 @@ def verify(input_path, output_path):
     with open(output_path) as f:
         output_text = f.read()
 
-    input_protected = normalize(strip_feedback(input_text))
+    input_protected = normalize(strip_log(strip_feedback(input_text)))
     output_nonfeedback = normalize(strip_log(strip_feedback(output_text)))
 
     input_lines = input_protected.splitlines()

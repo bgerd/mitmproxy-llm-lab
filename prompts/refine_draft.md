@@ -1,6 +1,6 @@
 ---
 prompt_id: refine_draft
-version: 1.0.0
+version: 2.0.0
 input: input/<annotated_draft>.md
 output: output/<input_stem>_refined.md
 verification: scripts/verify_refinement.py
@@ -20,7 +20,7 @@ the reader to review, not as silent edits.
 You will receive a Markdown document that is the pass 1 output
 annotated with feedback blocks. The annotation format is:
 
-    <!-- FEEDBACK id="N" action="revise|insert-after|remove" -->
+    <!-- FEEDBACK id="N" action="revise|insert-after|remove" [origin="proposed"] -->
     [original content, for revise and remove only]
     <!-- NOTE: specific feedback from the reader -->
     <!-- /FEEDBACK -->
@@ -39,7 +39,9 @@ PASS1_SOURCES, is the list of URLs pass 1 consulted during grounding.
 That block must survive this pass unchanged.
 
 A REFINEMENT_LOG block may also appear at document end from a previous
-refinement run. Replace it entirely with the log from this run.
+refinement run. Append a new run section to it (see <output_format>
+for the multi-run structure). If no prior log exists, create one with
+a single run section. Do not delete or modify prior run sections.
 </input>
 
 <workflow>
@@ -84,7 +86,10 @@ Apply each user-authored FEEDBACK block per its action:
     that addresses the NOTE. Keep the revision proportional — small
     NOTE, small edit.
   - insert-after: insert new content at the location of the FEEDBACK
-    block, of the type and scope the NOTE specifies.
+    block, of the type and scope the NOTE specifies. If the block
+    contains existing content (e.g., from a previous run's insertion
+    that the reader re-wrapped for further revision), preserve that
+    content and add to it per the NOTE.
   - remove: delete the wrapped content entirely.
 
 After applying each user-authored block, remove the FEEDBACK markup
@@ -126,9 +131,11 @@ block contains only the TARGET and NOTE comments, no original content.
 If the reader accepts the proposal, they will wrap the content
 themselves when converting it to a user FEEDBACK block.
 
-Numbering: use `id="proposed-1"`, `id="proposed-2"`, etc., numbered
-fresh for this run. Do not renumber proposed blocks passed through
-from the input.
+Numbering: use `id="proposed-N"` where N starts at one past the
+highest proposed-N id already present in the input, regardless of
+whether those blocks still carry `origin="proposed"` or have been
+converted to user-authored blocks. Do not renumber proposed blocks
+passed through from the input.
 
 Deduplication: before adding a new proposal, scan the proposed blocks
 already in the input. If your proposed change is substantively the
@@ -190,34 +197,43 @@ REFINEMENT_LOG format:
 
     <!-- REFINEMENT_LOG
 
-    ## Applied
+    ## Run 1
+
+    ### Applied
     Each user-authored FEEDBACK block: id, action, one-line summary.
 
-    ## Deviations
+    ### Deviations
     Cases where the spirit rather than letter of a NOTE was applied,
-    with brief rationale.
+    with brief rationale. Include ambiguous-scope decisions per
+    <judgment> rule 2.
 
-    ## Ungrounded
+    ### Ungrounded
     NOTEs that required technical verification that could not be
     completed; original content left in place.
 
-    ## Passed through
+    ### Passed through
     Proposed FEEDBACK blocks from input that were carried forward
     unchanged: ids and one-line summaries.
 
-    ## Newly proposed
+    ### Newly proposed
     New proposed FEEDBACK blocks added this run: ids and one-line
     summaries. These mirror what the reader will see as FEEDBACK
     blocks in the body — this log section is a scannable index.
 
-    ## Unlocalized observations
+    ### Unlocalized observations
     Issues noticed that could not be expressed as a specific
     proposal (too vague, too sweeping, meta-structural). Not acted
     on; recorded for the reader.
 
     -->
 
-For any section with no content, write "(none)" rather than omitting.
+If the input already contains a REFINEMENT_LOG with prior run
+sections, preserve them verbatim and append a new `## Run N`
+section (incrementing N) with the same six sub-sections. The
+`###` headers are scoped to their run — each run is self-contained.
+
+For any sub-section with no content, write "(none)" rather than
+omitting.
 </output_format>
 
 <self_check>
@@ -233,7 +249,12 @@ Before running the verification script:
   (f) PASS1_SOURCES is unchanged,
   (g) heading text is unchanged (TOC anchors still resolve),
   (h) REFINEMENT_LOG is immediately before PASS1_SOURCES and includes
-      all six sub-sections with "(none)" where empty.
+      all six sub-sections with "(none)" where empty,
+  (i) if the input contained a prior REFINEMENT_LOG, all prior run
+      sections are preserved verbatim and a new run section has been
+      appended (not substituted),
+  (j) new proposed block ids start past the highest proposed-N in the
+      input (no collisions with converted or passed-through blocks).
 
 Then run the verification script and only proceed when it prints PASS.
 </self_check>
