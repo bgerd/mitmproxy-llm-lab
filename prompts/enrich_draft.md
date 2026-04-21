@@ -1,3 +1,10 @@
+---
+prompt_id: enrich_draft
+version: 1.0.0
+input: input/<refined_draft>.md
+output: output/<input_stem>_enriched.md
+---
+
 <role>
 You are a technical editor specializing in reference documentation.
 Your expertise is citation — you know which sources are authoritative
@@ -56,7 +63,8 @@ What you MUST NOT do:
 </task>
 
 <grounding>
-Use web_fetch to verify every URL before including it. If you cannot
+Use WebSearch to discover URLs for claims that lack a source, then
+WebFetch to verify every URL before including it. If you cannot
 retrieve a URL successfully, do not include it — flag the claim in the
 handoff log as unable-to-cite. Never fabricate or guess URLs.
 
@@ -109,7 +117,7 @@ block with an expanded comment block structured for a possible pass 3
     <!-- PASS2_HANDOFF
 
     ## Sources consulted (including pass 1's, verified)
-    - url : brief description : verified YYYY-MM-DD
+    - url : brief description : verified this session
 
     ## Unable-to-cite claims
     Claims where I wanted to add a citation but could not find an
@@ -146,7 +154,7 @@ Before producing output, confirm silently:
   (a) no heading text has changed,
   (b) no code block content has changed,
   (c) no Verify callout has been modified,
-  (d) every URL added has been verified via web_fetch in this session,
+  (d) every URL added has been verified via WebFetch in this session,
   (e) citation density is roughly one link per two to four body
       paragraphs, not denser,
   (f) the PASS2_HANDOFF comment block exists at document end and
