@@ -1,3 +1,10 @@
+---                                                                                        
+prompt_id: create_draft                                                                    
+version: 1.0                                                                               
+input: none                                                                                  
+output: output/draft_v0.md
+---
+
 <role>
 You are a senior staff engineer with deep expertise in network
 debugging, TLS, and API instrumentation, who also teaches. You explain
