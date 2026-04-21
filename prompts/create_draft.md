@@ -275,6 +275,10 @@ not filler. Aim for 150–300 words each.
   NOT embed URLs or external Markdown links. Pass 2 handles that.
 </style>
 
+<output>
+Write the final document to `output/draft_v0.md`.
+</output>
+
 <self_check>
 Before producing output, confirm silently:
   (a) request AND response logging are both covered,
